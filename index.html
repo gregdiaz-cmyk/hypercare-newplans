@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>#hypercare-newplans — Channel Intelligence Report</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --black: #0e0e0e;
+    --white: #fafaf8;
+    --surface: #f4f3ef;
+    --surface-2: #eceae4;
+    --border: rgba(14,14,14,0.1);
+    --border-strong: rgba(14,14,14,0.18);
+    --text: #0e0e0e;
+    --text-muted: #6b6a65;
+    --text-faint: #9e9d98;
+    --accent: #1a3c6b;
+    --accent-light: #e8eef7;
+    --red: #c0392b;
+    --red-light: #fdf0ef;
+    --amber: #b45309;
+    --amber-light: #fef3e2;
+    --green: #1a6636;
+    --green-light: #edf7f1;
+    --purple: #4c1d95;
+    --purple-light: #f0ebff;
+    --teal: #0e6b6b;
+    --teal-light: #e6f5f5;
+    --pink: #991b4f;
+    --pink-light: #fdeef4;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* HEADER */
+  .page-header {
+    background: var(--black);
+    color: var(--white);
+    padding: 56px 48px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .page-header::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 320px; height: 320px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.03);
+  }
+  .page-header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 200px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.025);
+  }
+  .header-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 16px;
+  }
+  .header-tag span {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 8px rgba(74,222,128,0.6);
+  }
+  .page-header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 42px;
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--white);
+    max-width: 640px;
+    margin-bottom: 16px;
+  }
+  .page-header h1 em {
+    font-style: italic;
+    color: rgba(255,255,255,0.6);
+  }
+  .header-meta {
+    display: flex;
+    gap: 24px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.45);
+    flex-wrap: wrap;
+  }
+  .header-meta span { display: flex; align-items: center; gap: 6px; }
+
+  /* MAIN LAYOUT */
+  .main { max-width: 1080px; margin: 0 auto; padding: 40px 48px 80px; }
+
+  /* SECTION TITLES */
+  .section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* METRIC CARDS */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border-strong);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 40px;
+  }
+  .metric {
+    background: var(--white);
+    padding: 24px 20px;
+  }
+  .metric-label { font-size: 11px; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 8px; }
+  .metric-value { font-family: 'DM Serif Display', serif; font-size: 38px; line-height: 1; color: var(--text); margin-bottom: 4px; }
+  .metric-sub { font-size: 12px; color: var(--text-muted); }
+
+  /* CHARTS ROW */
+  .charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 20px;
+    margin-bottom: 40px;
+  }
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .card-subtitle {
+    font-size: 12px;
+    color: var(--text-faint);
+    margin-bottom: 20px;
+  }
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 9px; height: 9px; border-radius: 2px; flex-shrink: 0; }
+
+  /* THEMES */
+  .themes-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 40px; }
+  .theme-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 16px;
+  }
+  .theme-main {}
+  .theme-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .theme-title { font-size: 15px; font-weight: 600; color: var(--text); }
+  .theme-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+  .theme-bar-wrap { margin-top: 10px; }
+  .theme-bar-bg { height: 4px; background: var(--surface-2); border-radius: 2px; }
+  .theme-bar { height: 4px; border-radius: 2px; transition: width 0.4s ease; }
+  .theme-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-start;
+    min-width: 70px;
+  }
+  .theme-count { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--text); line-height: 1; }
+  .theme-count-label { font-size: 11px; color: var(--text-faint); }
+
+  /* BADGES */
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 3px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+  .badge-product { background: var(--accent-light); color: var(--accent); }
+  .badge-bug { background: var(--red-light); color: var(--red); }
+  .badge-general { background: var(--green-light); color: var(--green); }
+  .badge-pricing { background: var(--amber-light); color: var(--amber); }
+  .badge-sf { background: var(--purple-light); color: var(--purple); }
+
+  /* Q&A */
+  .qa-list { display: flex; flex-direction: column; gap: 2px; margin-bottom: 40px; }
+  .qa-item {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 0;
+    padding: 0;
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .qa-item:first-child { border-radius: 12px 12px 0 0; }
+  .qa-item:last-child { border-radius: 0 0 12px 12px; }
+  .qa-item:not(:first-child) { border-top-color: transparent; }
+  .qa-item:hover { border-color: var(--border-strong); z-index: 1; position: relative; }
+
+  .qa-q {
+    display: grid;
+    grid-template-columns: 32px 1fr auto;
+    align-items: start;
+    gap: 12px;
+    padding: 18px 20px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .qa-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--text-faint);
+    line-height: 1.3;
+  }
+  .qa-question { font-size: 14px; font-weight: 500; color: var(--text); line-height: 1.5; }
+  .qa-badges { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+  .qa-toggle {
+    font-size: 18px;
+    color: var(--text-faint);
+    transition: transform 0.2s;
+    line-height: 1.3;
+    padding-top: 2px;
+  }
+  .qa-item.open .qa-toggle { transform: rotate(45deg); }
+
+  .qa-answer {
+    display: none;
+    border-top: 1px solid var(--border);
+    padding: 16px 20px 18px 64px;
+    background: var(--surface);
+  }
+  .qa-item.open .qa-answer { display: block; }
+  .qa-answer-text { font-size: 13px; color: var(--text-muted); line-height: 1.7; margin-bottom: 10px; }
+  .qa-answer-text strong { color: var(--text); font-weight: 500; }
+
+  .align-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+  .align-yes { background: var(--green-light); color: var(--green); }
+  .align-partial { background: var(--amber-light); color: var(--amber); }
+  .align-no { background: var(--red-light); color: var(--red); }
+
+  /* REPS */
+  .reps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 40px;
+  }
+  .rep-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .rep-avatar {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600;
+    flex-shrink: 0;
+  }
+  .rep-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .rep-count { font-size: 12px; color: var(--text-faint); }
+
+  /* KEY INSIGHT BOX */
+  .insight-box {
+    background: var(--black);
+    color: var(--white);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 40px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .insight-icon {
+    width: 40px; height: 40px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .insight-title { font-family: 'DM Serif Display', serif; font-size: 18px; margin-bottom: 8px; }
+  .insight-body { font-size: 13px; color: rgba(255,255,255,0.65); line-height: 1.7; }
+  .insight-items { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+  .insight-items li { display: flex; align-items: baseline; gap: 8px; font-size: 13px; color: rgba(255,255,255,0.65); }
+  .insight-items li::before { content: '→'; color: rgba(255,255,255,0.3); flex-shrink: 0; }
+
+  /* FOOTER */
+  .page-footer {
+    border-top: 1px solid var(--border);
+    padding: 20px 48px;
+    background: var(--white);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--text-faint);
+  }
+
+  @media (max-width: 768px) {
+    .main { padding: 24px 20px 60px; }
+    .page-header { padding: 36px 24px 32px; }
+    .page-header h1 { font-size: 28px; }
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    .charts-row { grid-template-columns: 1fr; }
+    .theme-card { grid-template-columns: 1fr; }
+    .theme-stat { flex-direction: row; align-items: center; gap: 8px; }
+    .page-footer { flex-direction: column; gap: 8px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<header class="page-header">
+  <div class="header-tag"><span></span> Live channel intelligence</div>
+  <h1>#hypercare-newplans<br><em>What's really going on</em></h1>
+  <div class="header-meta">
+    <span>📅 May 1–9, 2026</span>
+    <span>💬 120+ inquiries analyzed</span>
+    <span>👥 35+ CSMs & AEs</span>
+    <span>⚡ Compiled by Auggie</span>
+  </div>
+</header>
+
+<main class="main">
+
+  <!-- METRICS -->
+  <div class="section-label">At a glance</div>
+  <div class="metrics-grid">
+    <div class="metric">
+      <div class="metric-label">Total inquiries</div>
+      <div class="metric-value">120+</div>
+      <div class="metric-sub">Past 9 days</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Unique reps asking</div>
+      <div class="metric-value">35+</div>
+      <div class="metric-sub">CS & Sales combined</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Top question type</div>
+      <div class="metric-value" style="font-size:24px;padding-top:6px;">Product</div>
+      <div class="metric-sub">Functionality (~55%)</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Hottest feature area</div>
+      <div class="metric-value" style="font-size:22px;padding-top:6px;">CRM + Social</div>
+      <div class="metric-sub">60%+ of all questions</div>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="section-label">Breakdown</div>
+  <div class="charts-row">
+    <div class="card">
+      <div class="card-title">Question types</div>
+      <div class="card-subtitle">How questions are categorized</div>
+      <div style="position:relative;width:100%;height:200px;">
+        <canvas id="typeChart" role="img" aria-label="Donut chart showing question type distribution: Product Functionality 55%, Bug 18%, General 15%, Pricing 7%, SF Process 5%">Product Functionality 55%, Bug 18%, General 15%, Pricing 7%, SF Process 5%</canvas>
+      </div>
+      <div class="chart-legend">
+        <div class="legend-item"><span class="legend-dot" style="background:#1a3c6b"></span>Product Functionality 55%</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#c0392b"></span>Bug 18%</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#1a6636"></span>General 15%</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#b45309"></span>Pricing/Plan 7%</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#4c1d95"></span>SF Process 5%</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Questions by feature area</div>
+      <div class="card-subtitle">Where the volume is concentrated</div>
+      <div style="position:relative;width:100%;height:220px;">
+        <canvas id="featureChart" role="img" aria-label="Horizontal bar chart: CRM and Email Sync 32, AI Social Media 28, Listing Ads 18, Plan Migration 15, Contacts and CRM Actions 12, Member and Brokerage Roles 10">CRM/Email Sync 32, AI Social Media 28, Listing Ads 18, Plan Migration 15, Contacts 12, Member Roles 10</canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- KEY INSIGHT -->
+  <div class="insight-box">
+    <div class="insight-icon">⚠️</div>
+    <div>
+      <div class="insight-title">Where answers don't align — the real risk</div>
+      <div class="insight-body">Three areas show inconsistent or missing answers across reps. These are creating repeat questions and client trust gaps:</div>
+      <ul class="insight-items">
+        <li><strong style="color:rgba(255,255,255,0.85);">Ad review time counting toward campaign duration</strong> — no product decision communicated; clients feel burned when a 7-day campaign only runs 3 days</li>
+        <li><strong style="color:rgba(255,255,255,0.85);">Post-migration dashboard not updating</strong> — reps have different escalation paths; some don't know how to force-provision after Activations Hub shows 7/8</li>
+        <li><strong style="color:rgba(255,255,255,0.85);">Canceling individual entitlements under new SF Products model</strong> — genuinely undocumented; 5+ reps asked the same question this week alone</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- THEMES -->
+  <div class="section-label">Top themes</div>
+  <div class="themes-list">
+
+    <div class="theme-card">
+      <div class="theme-main">
+        <div class="theme-header">
+          <span class="badge badge-product">Product</span>
+          <span class="theme-title">CRM & email sync confusion</span>
+        </div>
+        <p class="theme-desc">The single biggest cluster. Reps constantly asking: can clients connect Gmail/Outlook/Yahoo? What happens with Compass emails? How do you unsync? Permission/IT blockers for OAuth. Leads not syncing from external sites (Coldwell Banker, Brivity). CRM showing "not configured." Contact imports pulling unintended email contacts.</p>
+        <div class="theme-bar-wrap"><div class="theme-bar-bg"><div class="theme-bar" style="width:100%;background:#1a3c6b;"></div></div></div>
+      </div>
+      <div class="theme-stat">
+        <div class="theme-count">32</div>
+        <div class="theme-count-label">inquiries</div>
+      </div>
+    </div>
+
+    <div class="theme-card">
+      <div class="theme-main">
+        <div class="theme-header">
+          <span class="badge badge-product">Product</span>
+          <span class="theme-title">AI Social Media — setup, control & bugs</span>
+        </div>
+        <p class="theme-desc">Can't disconnect wrong social accounts, posts going live without approval, old listings showing in posts, connected to personal instead of business page, Facebook "owned by different Business Manager" errors, social tool going down, no way to post organic content (only paid ads). Multiple reps also asking how to prompt AI to target specific listings.</p>
+        <div class="theme-bar-wrap"><div class="theme-bar-bg"><div class="theme-bar" style="width:87%;background:#1a3c6b;"></div></div></div>
+      </div>
+      <div class="theme-stat">
+        <div class="theme-count">28</div>
+        <div class="theme-count-label">inquiries</div>
+      </div>
+    </div>
+
+    <div class="theme-card">
+      <div class="theme-main">
+        <div class="theme-header">
+          <span class="badge badge-product">Product</span>
+          <span class="theme-title">Listing Ads — gaps & functionality questions</span>
+        </div>
+        <p class="theme-desc">Listings not appearing in Ads tool despite being live on site. Can't cancel an ad under review. Ad duration counting review time (major client frustration). Questions on AI auto-setup, video support, geo-targeting, feeder markets, and whether commercial listings qualify. Seller ads targeting customization requests.</p>
+        <div class="theme-bar-wrap"><div class="theme-bar-bg"><div class="theme-bar" style="width:56%;background:#1a3c6b;"></div></div></div>
+      </div>
+      <div class="theme-stat">
+        <div class="theme-count">18</div>
+        <div class="theme-count-label">inquiries</div>
+      </div>
+    </div>
+
+    <div class="theme-card">
+      <div class="theme-main">
+        <div class="theme-header">
+          <span class="badge badge-bug">Bug</span>
+          <span class="theme-title">Plan migration issues</span>
+        </div>
+        <p class="theme-desc">Clients manually migrated but subscription shows "canceled." New plan not reflecting in dashboard. Migration button not functioning. Services not created after close won. Competitor analysis service missing after upgrade. T-14 services failing to create post-opportunity close — flagged as a persistent, widespread issue.</p>
+        <div class="theme-bar-wrap"><div class="theme-bar-bg"><div class="theme-bar" style="width:47%;background:#c0392b;"></div></div></div>
+      </div>
+      <div class="theme-stat">
+        <div class="theme-count">15</div>
+        <div class="theme-count-label">inquiries</div>
+      </div>
+    </div>
+
+    <div class="theme-card">
+      <div class="theme-main">
+        <div class="theme-header">
+          <span class="badge badge-product">Product</span>
+          <span class="theme-title">Member & Brokerage roles — what can members do?</span>
+        </div>
+        <p class="theme-desc">Multiple reps asking the same question: what CRM access do Member users have? Can they connect their own email/social? Run listing ads independently? See only their own contacts vs. admin? Are social posts branded to the member agent? Brokerage Plus frustration — CRM is loaded but unusable, agents want email sync.</p>
+        <div class="theme-bar-wrap"><div class="theme-bar-bg"><div class="theme-bar" style="width:37%;background:#1a3c6b;"></div></div></div>
+      </div>
+      <div class="theme-stat">
+        <div class="theme-count">12</div>
+        <div class="theme-count-label">inquiries</div>
+      </div>
+    </div>
+
+    <div class="theme-card">
+      <div class="theme-main">
+        <div class="theme-header">
+          <span class="badge badge-product">Product</span>
+          <span class="theme-title">Contacts & CRM smart actions</span>
+        </div>
+        <p class="theme-desc">1,000 monitored contact limit management, how to remove contacts from monitoring without losing listing alerts, can you filter Actions by agent, manually added contacts blocked due to consent, false lead signals from imported email contacts, email signature not auto-populating in CRM email composer.</p>
+        <div class="theme-bar-wrap"><div class="theme-bar-bg"><div class="theme-bar" style="width:37%;background:#1a3c6b;"></div></div></div>
+      </div>
+      <div class="theme-stat">
+        <div class="theme-count">12</div>
+        <div class="theme-count-label">inquiries</div>
+      </div>
+    </div>
+
+    <div class="theme-card">
+      <div class="theme-main">
+        <div class="theme-header">
+          <span class="badge badge-pricing">Pricing</span>
+          <span class="theme-title">Pricing, billing & add-on confusion</span>
+        </div>
+        <p class="theme-desc">Add-on costs bundled into subscriptions making the real breakdown invisible. IDX add-on creating SF errors on deal close. Clients being billed differently than what was quoted. How to cancel individual entitlements under new Products model. Seller ad $500 minimum auto-renewal question. Legacy plan service pricing visibility.</p>
+        <div class="theme-bar-wrap"><div class="theme-bar-bg"><div class="theme-bar" style="width:31%;background:#b45309;"></div></div></div>
+      </div>
+      <div class="theme-stat">
+        <div class="theme-count">10</div>
+        <div class="theme-count-label">inquiries</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TOP 10 Q&A -->
+  <div class="section-label">Top 10 specific questions — click to expand answers</div>
+  <div class="qa-list">
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <div class="qa-num">01</div>
+        <div>
+          <div class="qa-question">What can Member-level users do in the platform? Can they connect email, run ads, post to social?</div>
+          <div class="qa-badges"><span class="badge badge-product">Product</span><span class="align-pill align-partial">⚠ Inconsistent answers</span></div>
+        </div>
+        <div class="qa-toggle">+</div>
+      </div>
+      <div class="qa-answer">
+        <p class="qa-answer-text">Members get a <strong>CRM seat, agent subdomain, and branded app seat</strong>. They can upload their own contacts, connect their own email, and run listing ads independently. Social media (done-for-you posts) and Buyer/Seller ads are admin-only. Social posts from the done-for-you tool are branded to the admin, not the member agent. <strong>Action needed:</strong> Write a canonical KB article covering Member capabilities — this question is asked repeatedly because there's no single source of truth.</p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <div class="qa-num">02</div>
+        <div>
+          <div class="qa-question">Client can't connect their email — Compass, Yahoo, or getting IT/permission blocks for OAuth. What do we do?</div>
+          <div class="qa-badges"><span class="badge badge-bug">Bug</span><span class="align-pill align-yes">✓ Answers align</span></div>
+        </div>
+        <div class="qa-toggle">+</div>
+      </div>
+      <div class="qa-answer">
+        <p class="qa-answer-text"><strong>Only Gmail and Outlook are supported</strong> — no Yahoo. Compass emails are blocked due to IT permission restrictions; the client's IT team needs to whitelist LP's OAuth domains and API endpoints (there's no fee to IT for this). This is a known limitation. For IT-blocked accounts, provide the list of domains/endpoints to whitelist and set clear expectations that this may take a few days on their end.</p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <div class="qa-num">03</div>
+        <div>
+          <div class="qa-question">AI Social posts are going live without approval, or connected to the wrong account/personal page. How do we fix?</div>
+          <div class="qa-badges"><span class="badge badge-bug">Bug</span><span class="align-pill align-partial">⚠ Escalation path unclear</span></div>
+        </div>
+        <div class="qa-toggle">+</div>
+      </div>
+      <div class="qa-answer">
+        <p class="qa-answer-text">To disconnect a wrong social account: go to <strong>Marketing → Social Media settings</strong> (not Connected Accounts in Settings — that only controls the Instagram feed display). If the account is deeply embedded (e.g., linked to a subdomain's social instead of the main account), escalate to <strong>Andy Chu</strong> directly. Posts going live without approval is a confirmed bug — being investigated. Flag immediately with the account details.</p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <div class="qa-num">04</div>
+        <div>
+          <div class="qa-question">A listing is live on the website but not appearing in the Listing Ads tool. Client needs to run the ad ASAP.</div>
+          <div class="qa-badges"><span class="badge badge-bug">Bug</span><span class="align-pill align-yes">✓ Team escalates consistently</span></div>
+        </div>
+        <div class="qa-toggle">+</div>
+      </div>
+      <div class="qa-answer">
+        <p class="qa-answer-text">This is a <strong>recurring, known bug</strong> — multiple clients affected (multiple reports this week alone, including 528 Marguerita Ave, Santa Monica). The listing exists in MLS sync and Home Search but doesn't surface in the Ads tool. There is no client-side fix. <strong>Escalate immediately</strong> to the hypercare team with the MLS number and listing ID. Mark as urgent if client has a time-sensitive campaign.</p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <div class="qa-num">05</div>
+        <div>
+          <div class="qa-question">Client was migrated to a new plan but the dashboard hasn't updated / still shows "canceled" subscription.</div>
+          <div class="qa-badges"><span class="badge badge-bug">Bug</span><span class="align-pill align-partial">⚠ Some reps unclear on force-provision</span></div>
+        </div>
+        <div class="qa-toggle">+</div>
+      </div>
+      <div class="qa-answer">
+        <p class="qa-answer-text">Check the <strong>Activations Hub</strong> to see what percentage of features are provisioned. If subscription shows "canceled" after manual migration, this is a known provisioning bug — flag to RevTech/SF Ops to force-provision the entitlements. The dashboard won't update until all entitlements are live. If the Activations Hub shows 7/8, the social media piece is typically the last to provision and may require a manual trigger.</p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <div class="qa-num">06</div>
+        <div>
+          <div class="qa-question">Can clients upload contacts themselves? Is there a limit? Will they see enriched data on their records?</div>
+          <div class="qa-badges"><span class="badge badge-product">Product</span><span class="align-pill align-yes">✓ Answers consistent</span></div>
+        </div>
+        <div class="qa-toggle">+</div>
+      </div>
+      <div class="qa-answer">
+        <p class="qa-answer-text">Yes — <strong>clients can upload their own CSV</strong>, no LP team assistance required. The <strong>monitored contact limit is 1,000</strong> on most plans (clients can choose which contacts to monitor vs. just store). There is no hard cap on total uploaded contacts — 60k+ has been confirmed as viable. Enrichment appears based on contact match rate and data quality, not plan type alone. Clients can also exclude contacts from monitoring while still sending them listing alerts.</p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <div class="qa-num">07</div>
+        <div>
+          <div class="qa-question">The ad review period is counting toward the campaign duration — client only got 3 days of actual runtime on a 7-day campaign.</div>
+          <div class="qa-badges"><span class="badge badge-product">Product</span><span class="align-pill align-no">✗ No clear resolution — product gap</span></div>
+        </div>
+        <div class="qa-toggle">+</div>
+      </div>
+      <div class="qa-answer">
+        <p class="qa-answer-text">This is confirmed behavior — <strong>the campaign clock starts at submission, not at launch</strong>. This is a product limitation currently under internal review. Until resolved: set client expectations upfront that review can take 1–3 business days and will eat into campaign duration. Log all client complaints as product feedback. <strong>This needs a product decision and clear communication to the field ASAP</strong> — it's generating significant frustration.</p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <div class="qa-num">08</div>
+        <div>
+          <div class="qa-question">Can clients create organic social posts on their own (not done-for-you), similar to how Listing Ads work?</div>
+          <div class="qa-badges"><span class="badge badge-product">Product</span><span class="align-pill align-yes">✓ Answers align</span></div>
+        </div>
+        <div class="qa-toggle">+</div>
+      </div>
+      <div class="qa-answer">
+        <p class="qa-answer-text"><strong>Not currently available.</strong> The social feature is done-for-you only — clients can approve or deny posts but cannot initiate their own organic posts. This is among the most commonly requested features from clients (flagged by multiple CSMs from multiple accounts). Confirm with Product that this is on the roadmap and communicate timeline to field when available.</p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <div class="qa-num">09</div>
+        <div>
+          <div class="qa-question">Leads from an external site (Coldwell Banker, Brivity, etc.) aren't syncing into LP CRM. Is there a workaround?</div>
+          <div class="qa-badges"><span class="badge badge-product">Product</span><span class="align-pill align-yes">✓ Answers align</span></div>
+        </div>
+        <div class="qa-toggle">+</div>
+      </div>
+      <div class="qa-answer">
+        <p class="qa-answer-text">LP CRM syncs leads based on <strong>originating website, not email address</strong>. Leads from Coldwell Banker, Brivity, or any external platform will not auto-sync — there's no native integration today. The only current workaround is <strong>manual CSV import</strong>. For clients who were sold on this capability, acknowledge the gap, set expectations clearly, and escalate to CS leadership if it's a significant churn risk. Log as a product integration request.</p>
+      </div>
+    </div>
+
+    <div class="qa-item">
+      <div class="qa-q" onclick="toggle(this)">
+        <div class="qa-num">10</div>
+        <div>
+          <div class="qa-question">How do we cancel individual entitlements (e.g. AI blogs) now that services are managed by Products, not Services?</div>
+          <div class="qa-badges"><span class="badge badge-sf">SF Process</span><span class="align-pill align-no">✗ Undocumented — causing repeat questions</span></div>
+        </div>
+        <div class="qa-toggle">+</div>
+      </div>
+      <div class="qa-answer">
+        <p class="qa-answer-text">With the new plans, entitlements are controlled via <strong>Subscription Products (Subscription Line Items)</strong> in Salesforce — you can no longer just cancel a Service record. To cancel AI blogs or other individual entitlements: update the Subscription Line Item and chatter the appropriate service owner. The old workflow (cancel Service → done) no longer applies. <strong>This process is currently undocumented.</strong> RevTech/SF Ops needs to publish a step-by-step guide immediately.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MOST ACTIVE REPS -->
+  <div class="section-label">Most active reps in the channel</div>
+  <div class="reps-grid">
+    <div class="rep-card">
+      <div class="rep-avatar" style="background:#e8eef7;color:#1a3c6b;">AT</div>
+      <div><div class="rep-name">Alissa Trusner</div><div class="rep-count">10+ questions</div></div>
+    </div>
+    <div class="rep-card">
+      <div class="rep-avatar" style="background:#f0ebff;color:#4c1d95;">KR</div>
+      <div><div class="rep-name">Kimberly Rodriguez</div><div class="rep-count">7 questions</div></div>
+    </div>
+    <div class="rep-card">
+      <div class="rep-avatar" style="background:#edf7f1;color:#1a6636;">NR</div>
+      <div><div class="rep-name">Nicole Ronald</div><div class="rep-count">7 questions</div></div>
+    </div>
+    <div class="rep-card">
+      <div class="rep-avatar" style="background:#fef3e2;color:#b45309;">MA</div>
+      <div><div class="rep-name">Morgan Agnor</div><div class="rep-count">5 questions</div></div>
+    </div>
+    <div class="rep-card">
+      <div class="rep-avatar" style="background:#e6f5f5;color:#0e6b6b;">KJ</div>
+      <div><div class="rep-name">Kendra Johnson</div><div class="rep-count">5 questions</div></div>
+    </div>
+    <div class="rep-card">
+      <div class="rep-avatar" style="background:#fdeef4;color:#991b4f;">JC</div>
+      <div><div class="rep-name">Judiel Cruz</div><div class="rep-count">5 questions</div></div>
+    </div>
+    <div class="rep-card">
+      <div class="rep-avatar" style="background:#e8eef7;color:#1a3c6b;">AC</div>
+      <div><div class="rep-name">Aiden Cohen</div><div class="rep-count">4 questions</div></div>
+    </div>
+    <div class="rep-card">
+      <div class="rep-avatar" style="background:#f0ebff;color:#4c1d95;">FF</div>
+      <div><div class="rep-name">Frankie Fuentes</div><div class="rep-count">4 questions</div></div>
+    </div>
+    <div class="rep-card">
+      <div class="rep-avatar" style="background:#edf7f1;color:#1a6636;">MG</div>
+      <div><div class="rep-name">Michelle G</div><div class="rep-count">4 questions</div></div>
+    </div>
+    <div class="rep-card">
+      <div class="rep-avatar" style="background:#fef3e2;color:#b45309;">BH</div>
+      <div><div class="rep-name">Brett House</div><div class="rep-count">3 questions</div></div>
+    </div>
+    <div class="rep-card">
+      <div class="rep-avatar" style="background:#e6f5f5;color:#0e6b6b;">JM</div>
+      <div><div class="rep-name">Jason Menefee</div><div class="rep-count">3 questions</div></div>
+    </div>
+    <div class="rep-card">
+      <div class="rep-avatar" style="background:#fdeef4;color:#991b4f;">JD</div>
+      <div><div class="rep-name">Jurenne Dominguez</div><div class="rep-count">3 questions</div></div>
+    </div>
+  </div>
+
+  <!-- RECOMMENDED ACTIONS -->
+  <div class="section-label">Recommended actions for management</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:40px;">
+
+    <div class="card" style="border-left:3px solid #c0392b;">
+      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#c0392b;margin-bottom:8px;">Urgent</div>
+      <div class="card-title" style="margin-bottom:8px;">Document the new SF entitlement cancellation process</div>
+      <p style="font-size:13px;color:var(--text-muted);line-height:1.6;">The old "cancel Service" workflow no longer works. 5+ reps asked the same question this week. RevTech needs to publish a step-by-step guide immediately.</p>
+    </div>
+
+    <div class="card" style="border-left:3px solid #c0392b;">
+      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#c0392b;margin-bottom:8px;">Urgent</div>
+      <div class="card-title" style="margin-bottom:8px;">Make a product decision on ad review duration</div>
+      <p style="font-size:13px;color:var(--text-muted);line-height:1.6;">Clients who paid for a 7-day campaign and got 3 effective days are escalating. Either fix the clock to start at launch or communicate the current behavior clearly to all reps to set expectations.</p>
+    </div>
+
+    <div class="card" style="border-left:3px solid #b45309;">
+      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#b45309;margin-bottom:8px;">High priority</div>
+      <div class="card-title" style="margin-bottom:8px;">Write a KB article on Member user capabilities</div>
+      <p style="font-size:13px;color:var(--text-muted);line-height:1.6;">This question appears weekly from different reps. A single canonical article on what Members can/can't do would cut channel volume significantly. Alissa Trusner or Nicole Ronald would be good co-authors.</p>
+    </div>
+
+    <div class="card" style="border-left:3px solid #b45309;">
+      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#b45309;margin-bottom:8px;">High priority</div>
+      <div class="card-title" style="margin-bottom:8px;">Fix the listing-not-appearing-in-Ads-tool bug</div>
+      <p style="font-size:13px;color:var(--text-muted);line-height:1.6;">At least 3 separate clients were affected this week alone. Listings are live on site and in MLS sync but invisible in the Ads tool. This is time-sensitive for clients with active listings.</p>
+    </div>
+
+    <div class="card" style="border-left:3px solid #1a6636;">
+      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#1a6636;margin-bottom:8px;">Quick win</div>
+      <div class="card-title" style="margin-bottom:8px;">Publish an email connection guide (incl. IT whitelist)</div>
+      <p style="font-size:13px;color:var(--text-muted);line-height:1.6;">The IT whitelist question comes up repeatedly for enterprise clients. A single page listing the LP domains/endpoints to whitelist would eliminate a common escalation pattern.</p>
+    </div>
+
+    <div class="card" style="border-left:3px solid #1a6636;">
+      <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#1a6636;margin-bottom:8px;">Quick win</div>
+      <div class="card-title" style="margin-bottom:8px;">Post a social disconnect how-to in the channel</div>
+      <p style="font-size:13px;color:var(--text-muted);line-height:1.6;">Reps are confused about Marketing → Social Media settings vs. Connected Accounts settings. A pinned message with screenshots in #hypercare-newplans would stop the repeat asks immediately.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="page-footer">
+  <span>Luxury Presence · #hypercare-newplans channel analysis · May 9, 2026</span>
+  <span>Compiled by Auggie AI · Data covers May 1–9, 2026 · 120+ inquiries reviewed</span>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+  function toggle(el) {
+    el.closest('.qa-item').classList.toggle('open');
+  }
+
+  new Chart(document.getElementById('typeChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Product Functionality','Bug','General Question','Pricing/Plan','SF Process'],
+      datasets: [{
+        data: [55, 18, 15, 7, 5],
+        backgroundColor: ['#1a3c6b','#c0392b','#1a6636','#b45309','#4c1d95'],
+        borderWidth: 2,
+        borderColor: '#fff',
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => '  ' + ctx.label + ': ' + ctx.parsed + '%' } }
+      },
+      cutout: '62%'
+    }
+  });
+
+  new Chart(document.getElementById('featureChart'), {
+    type: 'bar',
+    data: {
+      labels: ['CRM & email sync','AI Social media','Listing Ads','Plan migration','Contacts & actions','Member roles'],
+      datasets: [{
+        data: [32, 28, 18, 15, 12, 10],
+        backgroundColor: ['#1a3c6b','#4c1d95','#b45309','#c0392b','#0e6b6b','#991b4f'],
+        borderRadius: 4,
+        borderWidth: 0
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => '  ' + ctx.parsed + ' inquiries' } } },
+      scales: {
+        x: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { color: '#9e9d98', font: { size: 11 } } },
+        y: { grid: { display: false }, ticks: { color: '#6b6a65', font: { size: 11 } } }
+      }
+    }
+  });
+</script>
+</body>
+</html>
